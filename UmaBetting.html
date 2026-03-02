@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🏇 Uma Musume Betting</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a12;
+      --surface: #12121e;
+      --card: #1a1a2e;
+      --accent: #e8b86d;
+      --accent2: #e85d75;
+      --green: #4ade80;
+      --red: #f87171;
+      --text: #f0eaff;
+      --muted: #6b6b8a;
+      --border: rgba(232,184,109,0.2);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans JP', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(232,184,109,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232,184,109,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* HEADER */
+    header {
+      text-align: center;
+      padding: 40px 0 30px;
+      position: relative;
+    }
+
+    header::after {
+      content: '';
+      display: block;
+      width: 200px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      margin: 16px auto 0;
+    }
+
+    .title {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+
+    /* SECTIONS */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.4rem;
+      letter-spacing: 3px;
+      color: var(--accent);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* HORSE CARDS */
+    .horses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .horse-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .horse-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .horse-card:hover::before { opacity: 0.06; }
+    .horse-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+    .horse-card.selected {
+      border-color: var(--accent);
+      background: rgba(232,184,109,0.1);
+    }
+
+    .horse-card.selected::after {
+      content: '✓ BET';
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--accent);
+      background: rgba(232,184,109,0.15);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .horse-num {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.8rem;
+      color: var(--muted);
+      min-width: 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .horse-card.selected .horse-num { color: var(--accent); }
+
+    .horse-info { position: relative; z-index: 1; flex: 1; }
+
+    .horse-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .horse-mood {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* MOOD COLORS */
+    .mood-fired { color: #f97316; }
+    .mood-good  { color: #4ade80; }
+    .mood-chaotic { color: #a78bfa; }
+    .mood-sleepy { color: #60a5fa; }
+    .mood-sad   { color: #94a3b8; }
+
+    /* BUTTON */
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.3rem;
+      letter-spacing: 4px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 20px;
+    }
+
+    .btn-race {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #0a0a12;
+    }
+
+    .btn-race:hover { opacity: 0.9; transform: translateY(-2px); }
+    .btn-race:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 1rem;
+      margin-top: 10px;
+    }
+
+    .btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* RACE ANIMATION */
+    #raceSection { display: none; }
+
+    .race-track {
+      position: relative;
+      background: var(--surface);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .track-row {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      gap: 10px;
+    }
+
+    .track-name {
+      font-size: 0.8rem;
+      min-width: 140px;
+      font-weight: 700;
+    }
+
+    .track-bar-wrap {
+      flex: 1;
+      background: rgba(255,255,255,0.05);
+      border-radius: 4px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .track-bar {
+      height: 100%;
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.05s linear;
+    }
+
+    .track-pos {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.2rem;
+      min-width: 30px;
+      text-align: right;
+      color: var(--muted);
+    }
+
+    /* RESULT TABLE */
+    #resultSection { display: none; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-family: 'Bebas Neue', cursive;
+      letter-spacing: 2px;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    tr.winner td { color: var(--accent); }
+    tr.bet-row td { background: rgba(232,184,109,0.05); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .badge-win { background: rgba(74,222,128,0.15); color: var(--green); }
+    .badge-lose { background: rgba(248,113,113,0.15); color: var(--red); }
+    .badge-bet { background: rgba(232,184,109,0.15); color: var(--accent); }
+
+    /* RESULT BANNER */
+    .result-banner {
+      text-align: center;
+      padding: 24px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .result-banner.win {
+      background: rgba(74,222,128,0.1);
+      border: 1px solid rgba(74,222,128,0.3);
+    }
+
+    .result-banner.lose {
+      background: rgba(248,113,113,0.1);
+      border: 1px solid rgba(248,113,113,0.3);
+    }
+
+    .result-emoji { font-size: 3rem; margin-bottom: 8px; }
+
+    .result-text {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 2rem;
+      letter-spacing: 4px;
+    }
+
+    .result-banner.win .result-text { color: var(--green); }
+    .result-banner.lose .result-text { color: var(--red); }
+
+    .result-sub { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+
+    /* LOADING */
+    .loading-text {
+      text-align: center;
+      font-family: 'Bebas Neue', cursive;
+      letter-spacing: 4px;
+      color: var(--accent);
+      font-size: 1.2rem;
+      padding: 20px 0;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in { animation: fadeIn 0.4s ease forwards; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="title">UMA MUSUME BETTING</div>
+    <div class="subtitle">Rasakan sensasi nge-bet dengan stats mood yang kadang kiding</div>
+  </header>
+
+  <!-- PILIH KUDA -->
+  <div class="section" id="betSection">
+    <div class="section-title">🎯 Pilih Kuda Kamu</div>
+    <div class="horses-grid" id="horsesGrid"></div>
+    <button class="btn btn-race" id="raceBtn" disabled onclick="startRace()">
+      🏇 MULAI RACE
+    </button>
+  </div>
+
+  <!-- RACE ANIMATION -->
+  <div class="section" id="raceSection">
+    <div class="section-title">🏁 RACE BERLANGSUNG</div>
+    <div class="loading-text" id="loadingText">RACE DIMULAI...</div>
+    <div id="raceTrack"></div>
+  </div>
+
+  <!-- HASIL -->
+  <div class="section" id="resultSection">
+    <div id="resultBanner"></div>
+    <div class="section-title">📊 Hasil Race</div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Kuda</th>
+          <th>Mood</th>
+          <th>Finish</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="resultTable"></tbody>
+    </table>
+    <button class="btn btn-reset" onclick="resetGame()">🔄 Race Lagi</button>
+  </div>
+
+</div>
+
+<script>
+const HORSES = [
+  "Kitasan Black", "Mejiro Ardan", "Mihono Bourbon",
+  "Eishin Flash", "Nishino Flower", "Mejiro McQueen",
+  "Daiwa Scarlet", "Special Week", "Gold Ship"
+];
+
+const MOODS = [
+  { label: "😤 Fired Up", boost: 1.6, cls: "mood-fired" },
+  { label: "😊 Good",     boost: 1.3, cls: "mood-good" },
+  { label: "🤪 Chaotic",  boost: 0,   cls: "mood-chaotic" },
+  { label: "😴 Sleepy",   boost: 0.6, cls: "mood-sleepy" },
+  { label: "😢 Sad",      boost: 0.5, cls: "mood-sad" },
+];
+
+let horses = [];
+let selectedIndex = null;
+
+function initGame() {
+  horses = HORSES.map((name, i) => ({
+    name,
+    mood: MOODS[Math.floor(Math.random() * MOODS.length)],
+    index: i,
+    finished: 0,
+    win: false,
+    bet: false,
+  }));
+
+  const grid = document.getElementById("horsesGrid");
+  grid.innerHTML = horses.map((h, i) => `
+    <div class="horse-card" id="card-${i}" onclick="selectHorse(${i})">
+      <div class="horse-num">${i + 1}</div>
+      <div class="horse-info">
+        <div class="horse-name">${h.name}</div>
+        <div class="horse-mood ${h.mood.cls}">${h.mood.label}</div>
+      </div>
+    </div>
+  `).join("");
+
+  selectedIndex = null;
+  document.getElementById("raceBtn").disabled = true;
+  document.getElementById("raceSection").style.display = "none";
+  document.getElementById("resultSection").style.display = "none";
+  document.getElementById("betSection").style.display = "block";
+}
+
+function selectHorse(i) {
+  if (selectedIndex !== null) {
+    document.getElementById(`card-${selectedIndex}`).classList.remove("selected");
+  }
+  selectedIndex = i;
+  document.getElementById(`card-${i}`).classList.add("selected");
+  document.getElementById("raceBtn").disabled = false;
+  horses.forEach(h => h.bet = false);
+  horses[i].bet = true;
+}
+
+function startRace() {
+  document.getElementById("betSection").style.display = "none";
+  document.getElementById("raceSection").style.display = "block";
+
+  // Hitung score
+  const results = horses.map(h => {
+    let boost = h.mood.boost;
+    if (h.mood.label.includes("Chaotic")) boost = Math.random() > 0.5 ? 2.0 : 0.3;
+    return { ...h, score: boost * Math.random() };
+  }).sort((a, b) => b.score - a.score);
+
+  results.forEach((h, i) => {
+    horses[h.index].finished = i + 1;
+    if (i === 0) horses[h.index].win = true;
+  });
+
+  // Animasi track
+  const track = document.getElementById("raceTrack");
+  track.innerHTML = horses.map(h => `
+    <div class="track-row" id="row-${h.index}">
+      <div class="track-name" style="color: ${h.bet ? 'var(--accent)' : 'var(--text)'}">${h.name}</div>
+      <div class="track-bar-wrap">
+        <div class="track-bar" id="bar-${h.index}" style="background: ${h.bet ? 'var(--accent)' : 'var(--muted)'}"></div>
+      </div>
+      <div class="track-pos" id="pos-${h.index}">-</div>
+    </div>
+  `).join("");
+
+  // Animasi bar berjalan
+  const duration = 3000;
+  const interval = 50;
+  const steps = duration / interval;
+  let step = 0;
+
+  const timer = setInterval(() => {
+    step++;
+    const progress = step / steps;
+
+    horses.forEach(h => {
+      const targetWidth = ((10 - h.finished) / 9) * 100;
+      const currentWidth = targetWidth * Math.min(progress * (1 + Math.random() * 0.1), 1);
+      document.getElementById(`bar-${h.index}`).style.width = currentWidth + "%";
+    });
+
+    if (step >= steps) {
+      clearInterval(timer);
+      // Tampilkan posisi finish
+      horses.forEach(h => {
+        document.getElementById(`pos-${h.index}`).textContent = `#${h.finished}`;
+        if (h.win) document.getElementById(`pos-${h.index}`).style.color = "var(--accent)";
+      });
+      document.getElementById("loadingText").textContent = "🏁 FINISH!";
+      setTimeout(showResult, 800);
+    }
+  }, interval);
+}
+
+function showResult() {
+  document.getElementById("raceSection").style.display = "none";
+  document.getElementById("resultSection").style.display = "block";
+  document.getElementById("resultSection").classList.add("fade-in");
+
+  const betHorse = horses.find(h => h.bet);
+  const playerWin = betHorse.win;
+
+  // Banner
+  document.getElementById("resultBanner").innerHTML = `
+    <div class="result-banner ${playerWin ? 'win' : 'lose'}">
+      <div class="result-emoji">${playerWin ? '🎉' : '💸'}</div>
+      <div class="result-text">${playerWin ? 'MENANG!' : 'KALAH!'}</div>
+      <div class="result-sub">
+        ${betHorse.name} (${betHorse.mood.label}) finish ke-${betHorse.finished}
+      </div>
+    </div>
+  `;
+
+  // Tabel - sorted by finish
+  const sorted = [...horses].sort((a, b) => a.finished - b.finished);
+  document.getElementById("resultTable").innerHTML = sorted.map(h => `
+    <tr class="${h.win ? 'winner' : ''} ${h.bet ? 'bet-row' : ''}">
+      <td>${h.finished}</td>
+      <td>
+        ${h.name}
+        ${h.bet ? '<span class="badge badge-bet">BET</span>' : ''}
+      </td>
+      <td class="${h.mood.cls}">${h.mood.label}</td>
+      <td>${h.win ? '🥇 1st' : `${h.finished}th`}</td>
+      <td>
+        ${h.win ? '<span class="badge badge-win">WINNER</span>' : '<span class="badge badge-lose">LOSE</span>'}
+      </td>
+    </tr>
+  `).join("");
+}
+
+function resetGame() {
+  initGame();
+}
+
+// Init
+initGame();
+</script>
+</body>
+</html>
